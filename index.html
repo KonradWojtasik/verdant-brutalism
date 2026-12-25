@@ -30,14 +30,14 @@ p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: t
 </main>
 <script>
 (() => {
-  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'Yol3S9kIZl3lO8UHUGW+YSDHmYkAWskR5HWB4kQVWGo=', size: 6016069 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
+  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'Yol3S9kIZl3lO8UHUGW+YSDHmYkAWskR5HWB4kQVWGo=', size: 6014964 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = b => new TextDecoder().decode(b), blob = (t, type) => URL.createObjectURL(new Blob([t], { type }));
   if (!self.crypto?.subtle || !self.DecompressionStream) { $('f').hidden = true; say('This browser is too old for the game. A recent Chrome, Edge, Firefox or Safari will work.'); return; }
   const S = crypto.subtle, use = raw => S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), open = (key, b) => S.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12)).then(r => new Uint8Array(r));
   // fetching begins at once, while the password is still being typed
   let got = 0, shown = false; const show = () => { if (shown) $('bar').firstElementChild.style.width = Math.min(100, got / D.size * 100).toFixed(1) + '%', say(got < D.size ? 'Loading ' + Math.min(99, Math.floor(got / D.size * 100)) + '%' : 'Unlocking'); };
   const load = async u => { const r = await fetch(u); if (!r.ok || !r.body) throw new Error('net'); const parts = []; let n = 0; for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; show(); } const o = new Uint8Array(n); n = 0; for (const p of parts) { o.set(p, n); n += p.length; } return o; };
-  const files = Promise.all(['game.bin?3ec94339c1', 'places.bin?2ff15a524f'].map(load)); files.catch(() => {});
+  const files = Promise.all(['game.bin?84243b6832', 'places.bin?2ff15a524f'].map(load)); files.catch(() => {});
   async function enter(key) {
     $('f').hidden = true; $('bar').hidden = false; shown = true; show();
     const [g, p] = await files, [game, places] = await Promise.all([open(key, g), open(key, p)]), J = JSON.parse(text(new Uint8Array(await new Response(new Blob([game]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
