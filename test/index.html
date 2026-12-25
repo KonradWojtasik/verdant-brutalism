@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdant brutalism world: test</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0e1b18; color: #e8eeeb; font: 400 14px/1.5 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .045em; -webkit-text-size-adjust: 100%; }
+main { position: fixed; left: max(28px, env(safe-area-inset-left)); bottom: max(28px, env(safe-area-inset-bottom)); width: min(30rem, calc(100vw - 56px)); }
+h1 { margin: 0 0 14px; font: 300 clamp(26px, 3.6vw, 44px)/1.08 "Avenir Next", "Segoe UI Light", "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; }
+form { display: flex; gap: 10px; } [hidden] { display: none !important; }
+label { display: block; margin-bottom: 6px; color: #c6d2c8; }
+input, button { min-height: 44px; font: inherit; font-size: 16px; color: inherit; border: 1px solid #3b5a50; border-radius: 3px; background: rgba(14, 27, 24, .72); padding: 0 14px; letter-spacing: inherit; }
+input { flex: 1; min-width: 0; } button { text-transform: inherit; font-size: 14px; cursor: pointer; } button:hover { background: rgba(35, 61, 55, .88); }
+:focus-visible { outline: 2px solid #a5d66a; outline-offset: 2px; }
+p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: tabular-nums; }
+#bar { height: 2px; width: 220px; margin-top: 14px; background: rgba(232, 238, 235, .16); } #bar i { display: block; height: 100%; width: 0; background: #e8eeeb; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Verdant brutalism<br>Test version</h1>
+  <form id="f"><div style="flex:1"><label for="p">Password</label><div style="display:flex;gap:10px"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required><button>Open</button></div></div></form>
+  <p id="say" role="status"></p>
+  <div id="bar" hidden><i></i></div>
+</main>
+<script>
+(() => {
+  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'N7FbbLhXtU340sem6mHduVCj5USlCzRE49h0VSMzK2c=', size: 6354740 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = b => new TextDecoder().decode(b), blob = (t, type) => URL.createObjectURL(new Blob([t], { type }));
+  if (!self.crypto?.subtle || !self.DecompressionStream) { $('f').hidden = true; say('This browser is too old for the game. A recent Chrome, Edge, Firefox or Safari will work.'); return; }
+  const S = crypto.subtle, use = raw => S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), open = (key, b) => S.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12)).then(r => new Uint8Array(r));
+  // fetching begins at once, while the password is still being typed
+  let got = 0, shown = false; const show = () => { if (shown) $('bar').firstElementChild.style.width = Math.min(100, got / D.size * 100).toFixed(1) + '%', say(got < D.size ? 'Loading ' + Math.min(99, Math.floor(got / D.size * 100)) + '%' : 'Unlocking'); };
+  const load = async u => { const r = await fetch(u); if (!r.ok || !r.body) throw new Error('net'); const parts = []; let n = 0; for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; show(); } const o = new Uint8Array(n); n = 0; for (const p of parts) { o.set(p, n); n += p.length; } return o; };
+  const files = Promise.all(['game.bin?ff32b21c2e', '../places.bin?2ff15a524f'].map(load)); files.catch(() => {});
+  async function enter(key) {
+    $('f').hidden = true; $('bar').hidden = false; shown = true; show();
+    const [g, p] = await files, [game, places] = await Promise.all([open(key, g), open(key, p)]), J = JSON.parse(text(new Uint8Array(await new Response(new Blob([game]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
+    const url = {}; for (const [f, t] of J.files) url[f] = blob(t.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => a + url[b] + c), 'text/javascript');
+    self.VB = { world: url['world.js'], data: blob(J.data, 'application/json'), places: blob(places, 'application/octet-stream') };
+    document.open(); document.write(J.html); document.close();
+  }
+  const lost = e => { console.error(e); shown = false; $('bar').hidden = true; say('The game did not finish loading. Check the connection and reload the page.'); };
+  $('f').onsubmit = async e => {
+    e.preventDefault(); const word = $('p').value.trim(), b = $('f').querySelector('button'); if (!word) return; b.disabled = true; say('Checking');
+    try { const raw = new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(D.salt), iterations: D.rounds }, await S.importKey('raw', new TextEncoder().encode(word), 'PBKDF2', false, ['deriveBits']), 256)), key = await use(raw);
+      try { await open(key, bytes(D.test)); } catch { say('That is not the password'); $('p').select(); return; }
+      try { sessionStorage.setItem(MARK, btoa(String.fromCharCode(...raw))); } catch { } await enter(key).catch(lost);
+    } finally { b.disabled = false; }
+  };
+  // the same tab need not ask again, for example after "New world"
+  (async () => { let k = null; try { k = sessionStorage.getItem(MARK); } catch { } if (!k) return; let key; try { key = await use(bytes(k)); await open(key, bytes(D.test)); } catch { return; } enter(key).catch(lost); })();
+})();
+</script>
+</body>
+</html>
