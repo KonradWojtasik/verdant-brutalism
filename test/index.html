@@ -12,7 +12,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e1b18; color: #e8eeeb; font: 400 14px/1.5 "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .045em; -webkit-text-size-adjust: 100%; }
 main { position: fixed; left: max(28px, env(safe-area-inset-left)); bottom: max(28px, env(safe-area-inset-bottom)); width: min(30rem, calc(100vw - 56px)); }
-h1 { margin: 0 0 20px; line-height: 0; } h1 svg { width: 220px; height: auto; } #trial { margin: 0 0 14px; } @media (max-height: 420px) { h1 { margin-bottom: 14px; } h1 svg, main #bar { width: 160px; } #trial { margin-bottom: 6px; } }
+h1 { margin: 0 0 18px; font: 300 clamp(36px, 4.4vw, 56px)/1.04 "Avenir Next", "Segoe UI Light", "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; } #trial { margin: 0 0 14px; } @media (max-height: 420px) { h1 { margin-bottom: 12px; font-size: 34px; } main #bar { width: 160px; } #trial { margin-bottom: 6px; } }
 form { display: flex; gap: 10px; } [hidden] { display: none !important; }
 label { display: block; margin-bottom: 6px; color: #c6d2c8; }
 input, button { min-height: 44px; font: inherit; font-size: 16px; color: inherit; border: 1px solid #3b5a50; border-radius: 3px; background: rgba(14, 27, 24, .72); padding: 0 14px; letter-spacing: inherit; }
@@ -24,7 +24,7 @@ p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: t
 </head>
 <body>
 <main>
-  <h1><svg viewBox="0 0 802 497" role="img" aria-label="Dark Moss" fill="currentColor" fill-rule="evenodd"><path transform="translate(0 0) scale(2.34503 2.41)" d="M0 0H41C66 0 80 14 80 41V59C80 86 66 100 41 100H0Z M25 22V78H39Q55 78 55 59V41Q55 22 39 22Z"/><path transform="translate(194.637 0) scale(2.34503 2.41)" d="M0 100L25 0H62L87 100H61L57 82H30L26 100Z M34 62H53L43.5 20Z"/><path transform="translate(410.38 0) scale(2.34503 2.41)" d="M0 0H46Q77 0 77 29V36Q77 56 61 62L80 100H52L36 67H25V100H0Z M25 21V46H40Q52 46 52 34Q52 21 40 21Z"/><path transform="translate(612.053 0) scale(2.34503 2.41)" d="M0 0H25V40L51 0H80L48 46L81 100H51L30 65L25 73V100H0Z"/><path transform="translate(0 256) scale(2.44512 2.41)" d="M0 100V0H25L47 42L69 0H94V100H70V46L47 88L24 46V100Z"/><path transform="translate(242.067 256) scale(2.44512 2.41)" d="M39 0Q78 0 78 38V62Q78 100 39 100Q0 100 0 62V38Q0 0 39 0Z M39 21Q25 21 25 39V61Q25 79 39 79Q53 79 53 61V39Q53 21 39 21Z"/><path transform="translate(447.457 256) scale(2.44512 2.41)" d="M69 32H45Q45 20 34 20Q25 20 25 27Q25 33 36 37L48 41Q70 48 70 69Q70 100 35 100Q0 100 0 67H25Q25 80 36 80Q46 80 46 72Q46 66 37 63L24 59Q1 51 1 30Q1 0 35 0Q69 0 69 32Z"/><path transform="translate(630.841 256) scale(2.44512 2.41)" d="M69 32H45Q45 20 34 20Q25 20 25 27Q25 33 36 37L48 41Q70 48 70 69Q70 100 35 100Q0 100 0 67H25Q25 80 36 80Q46 80 46 72Q46 66 37 63L24 59Q1 51 1 30Q1 0 35 0Q69 0 69 32Z"/></svg></h1>
+  <h1>Dark<br>Moss</h1>
   <p id="trial">Test version</p>
   <form id="f"><div style="flex:1"><label for="p">Password</label><div style="display:flex;gap:10px"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required><button>Open</button></div></div></form>
   <p id="say" role="status"></p>
@@ -32,14 +32,14 @@ p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: t
 </main>
 <script>
 (() => {
-  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'N7FbbLhXtU340sem6mHduVCj5USlCzRE49h0VSMzK2c=', size: 8182478 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
+  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'N7FbbLhXtU340sem6mHduVCj5USlCzRE49h0VSMzK2c=', size: 8180397 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = b => new TextDecoder().decode(b), blob = (t, type) => URL.createObjectURL(new Blob([t], { type }));
   if (!self.crypto?.subtle || !self.DecompressionStream) { $('f').hidden = true; say('This browser is too old for the game. A recent Chrome, Edge, Firefox or Safari will work.'); return; }
   const S = crypto.subtle, use = raw => S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), open = (key, b) => S.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12)).then(r => new Uint8Array(r));
   // fetching begins at once, while the password is still being typed
   let got = 0, shown = false; const show = () => { if (shown) $('bar').firstElementChild.style.width = Math.min(100, got / D.size * 100).toFixed(1) + '%', say(got < D.size ? 'Loading ' + Math.min(99, Math.floor(got / D.size * 100)) + '%' : 'Unlocking'); };
   const load = async u => { const r = await fetch(u); if (!r.ok || !r.body) throw new Error('net'); const parts = []; let n = 0; for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; show(); } const o = new Uint8Array(n); n = 0; for (const p of parts) { o.set(p, n); n += p.length; } return o; };
-  const files = Promise.all(['game.bin?0153ec0465', 'places.bin?213e23f1d8'].map(load)); files.catch(() => {});
+  const files = Promise.all(['game.bin?7be595616b', 'places.bin?213e23f1d8'].map(load)); files.catch(() => {});
   async function enter(key) {
     $('f').hidden = true; $('bar').hidden = false; shown = true; show();
     const [g, p] = await files, [game, places] = await Promise.all([open(key, g), open(key, p)]), J = JSON.parse(text(new Uint8Array(await new Response(new Blob([game]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
