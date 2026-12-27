@@ -45,7 +45,7 @@ p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: t
     const [g, p] = await files, [game, places] = await Promise.all([open(key, g), open(key, p)]), J = JSON.parse(text(new Uint8Array(await new Response(new Blob([game]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
     const url = {}; for (const [f, t] of J.files) url[f] = blob(t.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => a + url[b] + c), 'text/javascript');
     self.VB = { world: url['world.js'], data: blob(J.data, 'application/json'), places: blob(places, 'application/octet-stream') };
-    document.open(); document.write(J.html); document.close();
+    document.open(); document.write(J.html.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => url[b] ? a + url[b] + c : m)); document.close();
   }
   const lost = e => { console.error(e); shown = false; $('bar').hidden = true; say('The game did not finish loading. Check the connection and reload the page.'); };
   $('f').onsubmit = async e => {
