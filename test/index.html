@@ -32,20 +32,39 @@ p { margin: 10px 0 0; min-height: 1.5em; color: #c6d2c8; font-variant-numeric: t
 </main>
 <script>
 (() => {
-  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'N7FbbLhXtU340sem6mHduVCj5USlCzRE49h0VSMzK2c=', size: 7774358 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
+  const D = { salt: 's3aQVu5wAhUQyFQrEzbtxw==', rounds: 2000000, test: 'N7FbbLhXtU340sem6mHduVCj5USlCzRE49h0VSMzK2c=', size: 8169891 }, $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, MARK = 'vb-key';
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = b => new TextDecoder().decode(b), blob = (t, type) => URL.createObjectURL(new Blob([t], { type }));
   if (!self.crypto?.subtle || !self.DecompressionStream) { $('f').hidden = true; say('This browser is too old for the game. A recent Chrome, Edge, Firefox or Safari will work.'); return; }
   const S = crypto.subtle, use = raw => S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), open = (key, b) => S.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12)).then(r => new Uint8Array(r));
   // fetching begins at once, while the password is still being typed
   let got = 0, shown = false; const show = () => { if (shown) $('bar').firstElementChild.style.width = Math.min(100, got / D.size * 100).toFixed(1) + '%', say(got < D.size ? 'Loading ' + Math.min(99, Math.floor(got / D.size * 100)) + '%' : 'Unlocking'); };
   const load = async u => { const r = await fetch(u); if (!r.ok || !r.body) throw new Error('net'); const parts = []; let n = 0; for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; show(); } const o = new Uint8Array(n); n = 0; for (const p of parts) { o.set(p, n); n += p.length; } return o; };
-  const files = Promise.all(['game.bin?4237c8c5ce', 'places.bin?25b817ae65'].map(load)); files.catch(() => {});
+  const files = Promise.all(["game.bin?a8ee019218","places.bin?812f16b244","rooms.bin?d81c1f0524"].map(load)); files.catch(() => {});
+  const unpack = async b => JSON.parse(text(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
   async function enter(key) {
     $('f').hidden = true; $('bar').hidden = false; shown = true; show();
-    const [g, p] = await files, [game, places] = await Promise.all([open(key, g), open(key, p)]), J = JSON.parse(text(new Uint8Array(await new Response(new Blob([game]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())));
-    const url = {}; for (const [f, t] of J.files) url[f] = blob(t.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => a + url[b] + c), 'text/javascript');
-    self.VB = { world: url['world.js'], data: blob(J.data, 'application/json'), places: blob(places, 'application/octet-stream') };
-    document.open(); document.write(J.html.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => url[b] ? a + url[b] + c : m)); document.close();
+    const [g, p, r] = await files, [J, places, R] = await Promise.all([open(key, g).then(unpack), open(key, p), r && open(key, r).then(unpack)]);
+    const url = Object.create(null), type = 'application/octet-stream';
+    if (R) {
+      // Each slice is the room's own gzip stream. The worker receives only blob URLs from this page.
+      let off = 0;
+      for (const [f, n] of R.parts) { if (!Number.isSafeInteger(n) || n <= 0 || off + n > places.length || url[f]) throw new Error('bad shape'); url[f] = blob(places.subarray(off, off + n), type); off += n; }
+      if (off !== places.length) throw new Error('bad places');
+      self.VB = { places: { ...url } };
+    } else self.VB = { data: blob(J.data, 'application/json'), places: blob(places, type) };
+    function link(f, t) {
+      if (!R) return t.replace(/(from\s*["'])\.\/([\w.]+)(["'])/g, (m, a, b, c) => url[b] ? a + url[b] + c : m);
+      let i = 0, out = '';
+      for (const [a, b, name] of R.links[f]) {
+        if (a < i || b > t.length || name !== null && !url[name]) throw new Error('missing link in ' + f);
+        out += t.slice(i, a) + (name === null ? 'import.meta.url' : url[name]); i = b;
+      }
+      return out + t.slice(i);
+    }
+    const modules = new Map(J.files); if (R) for (const [f, t] of R.files) modules.set(f, t);
+    for (const f of R ? R.order : modules.keys()) url[f] = blob(link(f, modules.get(f)), 'text/javascript');
+    self.VB.world = url['world.js'];
+    const html = link('index.html', J.html); document.open(); document.write(html); document.close();
   }
   const lost = e => { console.error(e); shown = false; $('bar').hidden = true; say('The game did not finish loading. Check the connection and reload the page.'); };
   $('f').onsubmit = async e => {
